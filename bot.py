@@ -14,11 +14,11 @@ if not CHAT_ID:
 API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
 commands = [
-    "/like ind 6860692488",
+    "/like ind 2619740754",
     "/like ind 2703986942",
     "/like ind 2253444171",
     "/like ind 8603368156",
-    "/like ind 2619740754",
+    "/like ind 6860692488",
     "/like ind 10416512354",
     "/like ind 9558541361",
     "/like ind 3800220722",
@@ -41,9 +41,10 @@ def send(text):
     )
     print("Telegram Response:", response.text)
 
-# UTC → IST
+# Current UTC time
 now = datetime.utcnow()
 
+# Convert UTC to IST
 hour = now.hour + 5
 minute = now.minute + 30
 
@@ -56,37 +57,22 @@ if hour >= 24:
 
 print(f"Current IST Time: {hour:02d}:{minute:02d}")
 
-# ---------------- TEMP TEST ----------------
-# Remove this block after testing.
-if 19 <= hour <= 22:
-    if minute % 5 == 0:
-        send(
-            f"🧪 GitHub Test\n"
-            f"Bot is running correctly.\n"
-            f"Time: {hour:02d}:{minute:02d} IST"
-        )
-# -------------------------------------------
-
-# Start notification
+# ================= START MESSAGE =================
 if hour == 7 and minute == 39:
-    send("🤖 Scheduler Started.\nCommands will begin at 7:40 AM IST.")
+    send("🤖 Scheduler Started!\nRound 1 starts at 7:40 AM.\nRound 2 starts at 8:00 AM.")
 
-# Scheduled commands
-if (hour == 7 and minute >= 40) or (hour == 8 and minute <= 30):
+# ================= ROUND 1 =================
+# 7:40 AM → 7:54 AM
+if hour == 7 and 40 <= minute <= 54:
+    index = minute - 40
+    send(commands[index])
 
-    elapsed = (hour * 60 + minute) - (7 * 60 + 40)
+# ================= ROUND 2 =================
+# 8:00 AM → 8:14 AM
+if hour == 8 and 0 <= minute <= 14:
+    index = minute
+    send(commands[index])
 
-    if elapsed % 2 == 0:
-        index = elapsed // 2
-
-        if 0 <= index < len(commands):
-            send(commands[index])
-
-# Finish notification
-if hour == 8 and minute == 31:
+# ================= FINISH MESSAGE =================
+if hour == 8 and minute == 30:
     send("✅ Today's scheduled commands have finished.")
-
-# -------- FORCE TEST MESSAGE --------
-# Delete these two lines after confirming the bot works.
-send("✅ GitHub Actions test successful!\nIf you receive this, the bot can send messages to this Telegram group.")
-# -----------------------------------
