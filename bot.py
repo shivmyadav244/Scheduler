@@ -5,8 +5,11 @@ from datetime import datetime
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 CHAT_ID = os.getenv("CHAT_ID")
 
-if not BOT_TOKEN or not CHAT_ID:
-    raise Exception("BOT_TOKEN or CHAT_ID secret is missing.")
+if not BOT_TOKEN:
+    raise Exception("BOT_TOKEN secret is missing!")
+
+if not CHAT_ID:
+    raise Exception("CHAT_ID secret is missing!")
 
 API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 
@@ -29,16 +32,18 @@ commands = [
 ]
 
 def send(text):
-    r = requests.post(API_URL, data={
-        "chat_id": CHAT_ID,
-        "text": text
-    })
-    print(r.text)
+    response = requests.post(
+        API_URL,
+        data={
+            "chat_id": CHAT_ID,
+            "text": text
+        }
+    )
+    print("Telegram Response:", response.text)
 
-# Current UTC time
+# UTC → IST
 now = datetime.utcnow()
 
-# Convert UTC to IST
 hour = now.hour + 5
 minute = now.minute + 30
 
@@ -49,17 +54,24 @@ if minute >= 60:
 if hour >= 24:
     hour -= 24
 
-# ---------- TEMPORARY TEST (REMOVE AFTER TODAY) ----------
-if 19 <= hour < 22:
+print(f"Current IST Time: {hour:02d}:{minute:02d}")
+
+# ---------------- TEMP TEST ----------------
+# Remove this block after testing.
+if 19 <= hour <= 22:
     if minute % 5 == 0:
-        send(f"🧪 GitHub Test\nBot is running.\nTime: {hour:02d}:{minute:02d} IST")
-# ---------------------------------------------------------
+        send(
+            f"🧪 GitHub Test\n"
+            f"Bot is running correctly.\n"
+            f"Time: {hour:02d}:{minute:02d} IST"
+        )
+# -------------------------------------------
 
-# Start message
+# Start notification
 if hour == 7 and minute == 39:
-    send("🤖 Scheduler Started.\nToday's commands will begin at 7:40 AM IST.")
+    send("🤖 Scheduler Started.\nCommands will begin at 7:40 AM IST.")
 
-# Send commands every 2 minutes
+# Scheduled commands
 if (hour == 7 and minute >= 40) or (hour == 8 and minute <= 30):
 
     elapsed = (hour * 60 + minute) - (7 * 60 + 40)
@@ -67,9 +79,14 @@ if (hour == 7 and minute >= 40) or (hour == 8 and minute <= 30):
     if elapsed % 2 == 0:
         index = elapsed // 2
 
-        if index < len(commands):
+        if 0 <= index < len(commands):
             send(commands[index])
 
-# Finish message
+# Finish notification
 if hour == 8 and minute == 31:
     send("✅ Today's scheduled commands have finished.")
+
+# -------- FORCE TEST MESSAGE --------
+# Delete these two lines after confirming the bot works.
+send("✅ GitHub Actions test successful!\nIf you receive this, the bot can send messages to this Telegram group.")
+# -----------------------------------
